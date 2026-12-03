@@ -73,17 +73,19 @@ void bindSession(nb::module_& m) {
             },
             nb::arg("external_sender_package")
         )
+        // FIXME(2.0): int instead of str for both of these
+        .def("add_recognized_user", &dave::mls::Session::AddRecognizedUser, nb::arg("user_id"))
+        .def(
+            "remove_recognized_user", &dave::mls::Session::RemoveRecognizedUser, nb::arg("user_id")
+        )
         .def(
             "process_proposals",
-            [](dave::mls::Session& self,
-               nb::bytes proposals,
-               std::set<std::string> const& recognizedUserIDs) -> std::optional<nb::bytes> {
-                auto res = self.ProcessProposals(nb::bytes_to_vector(proposals), recognizedUserIDs);
+            [](dave::mls::Session& self, nb::bytes proposals) -> std::optional<nb::bytes> {
+                auto res = self.ProcessProposals(nb::bytes_to_vector(proposals));
                 if (res) return nb::vector_to_bytes(*res);
                 return std::nullopt;
             },
-            nb::arg("proposals"),
-            nb::arg("recognized_user_ids")
+            nb::arg("proposals")
         )
         .def(
             "process_commit",
@@ -96,14 +98,11 @@ void bindSession(nb::module_& m) {
         )
         .def(
             "process_welcome",
-            [](dave::mls::Session& self,
-               nb::bytes welcome,
-               std::set<std::string> const& recognizedUserIDs) {
+            [](dave::mls::Session& self, nb::bytes welcome) {
                 // FIXME(2.0): should return dict[int, bytes] instead of dict[int, list[int]]
-                return self.ProcessWelcome(nb::bytes_to_vector(welcome), recognizedUserIDs);
+                return self.ProcessWelcome(nb::bytes_to_vector(welcome));
             },
-            nb::arg("welcome"),
-            nb::arg("recognized_user_ids")
+            nb::arg("welcome")
         )
         .def(
             "get_marshalled_key_package",
